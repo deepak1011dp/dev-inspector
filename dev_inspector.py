@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 
 from inspectors.disk import get_disk_usage
@@ -7,7 +8,19 @@ from inspectors.mysql import get_databases
 from inspectors.report import get_database_report, get_summary
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="Developer Workspace Report")
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Show detected benches, sites and databases.",
+    )
+    return parser.parse_args()
+
+
 def main():
+    args = parse_args()
+
     disk = get_disk_usage()
 
     print("=" * 50)
@@ -52,40 +65,41 @@ def main():
         print(largest_orphan.name)
         print(human_readable_size(largest_orphan.size_mb, "MB"))
 
-    print("\nDetected Benches")
-    print("-" * 50)
+    if args.verbose:
+        print("\nDetected Benches")
+        print("-" * 50)
 
-    if not benches:
-        print("No Frappe benches found.")
+        if not benches:
+            print("No Frappe benches found.")
 
-    for bench in benches:
-        print(f"{bench.name:<20} {bench.path}")
+        for bench in benches:
+            print(f"{bench.name:<20} {bench.path}")
 
-    print("\nDetected Sites")
-    print("-" * 60)
+        print("\nDetected Sites")
+        print("-" * 60)
 
-    for site in sites:
-        print(
-            f"{site.name:<30}"
-            f"{site.database or 'N/A':<30}"
-            f"{site.bench.name}"
-        )
+        for site in sites:
+            print(
+                f"{site.name:<30}"
+                f"{site.database or 'N/A':<30}"
+                f"{site.bench.name}"
+            )
 
-    print("\nDetected Databases")
-    print("-" * 80)
+        print("\nDetected Databases")
+        print("-" * 80)
 
-    for item in database_report:
+        for item in database_report:
 
-        database = item["database"]
-        owner = item["owner"]
-        orphan = item["orphan"]
+            database = item["database"]
+            owner = item["owner"]
+            orphan = item["orphan"]
 
-        print(
-            f"{'✗' if orphan else '✓'} "
-            f"{database.name:<30}"
-            f"{database.size_mb:>10.2f} MB    "
-            f"{owner or 'ORPHAN'}"
-        )
+            print(
+                f"{'✗' if orphan else '✓'} "
+                f"{database.name:<30}"
+                f"{database.size_mb:>10.2f} MB    "
+                f"{owner or 'ORPHAN'}"
+            )
 
 if __name__ == "__main__":
     main()
