@@ -37,7 +37,7 @@ def get_databases():
         databases.append(
             Database(
                 name=db_name,
-                size_mb=size or 0,
+                size_mb=float(size or 0),
             )
         )
 

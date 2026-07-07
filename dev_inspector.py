@@ -4,7 +4,7 @@ from inspectors.disk import get_disk_usage
 from inspectors.bench import find_benches, find_sites
 from utils.size import human_readable_size
 from inspectors.mysql import get_databases
-from inspectors.report import get_database_report
+from inspectors.report import get_database_report, get_summary
 
 
 def main():
@@ -65,7 +65,13 @@ def main():
             f"{database.size_mb:>10.2f} MB    "
             f"{owner or 'ORPHAN'}"
         )
-
+    
+    summary = get_summary(
+        database_report,
+        benches,
+        sites,
+    )
+    print(summary)
 
 if __name__ == "__main__":
     main()
