@@ -20,21 +20,46 @@ def main():
     print(f"Used  : {human_readable_size(disk['used'])}")
     print(f"Free  : {human_readable_size(disk['free'])}")
 
-    print("\nDetected Benches")
-    print("-" * 50)
-
     home = Path.home()
 
     benches = find_benches(home)
+    sites = find_sites(benches)
+    databases = get_databases()
+    database_report = get_database_report(databases, sites)
+
+    summary = get_summary(
+        database_report,
+        benches,
+        sites,
+    )
+
+    print("\n" + "=" * 50)
+    print("Workspace Summary")
+    print("=" * 50)
+
+    print(f"\n{'Benches':<19}: {summary['bench_count']}")
+    print(f"{'Sites':<19}: {summary['site_count']}")
+    print(f"{'Databases':<19}: {summary['database_count']}")
+
+    print(f"\n{'Orphan Databases':<19}: {summary['orphan_count']}")
+    print(f"{'Recoverable Space':<19}: {human_readable_size(summary['recoverable_size'], 'MB')}")
+
+    largest_orphan = summary["largest_orphan"]
+
+    if largest_orphan:
+        print("\nLargest Orphan")
+        print("-" * 15)
+        print(largest_orphan.name)
+        print(human_readable_size(largest_orphan.size_mb, "MB"))
+
+    print("\nDetected Benches")
+    print("-" * 50)
 
     if not benches:
         print("No Frappe benches found.")
 
     for bench in benches:
         print(f"{bench.name:<20} {bench.path}")
-
-    # Sites
-    sites = find_sites(benches)
 
     print("\nDetected Sites")
     print("-" * 60)
@@ -45,10 +70,6 @@ def main():
             f"{site.database or 'N/A':<30}"
             f"{site.bench.name}"
         )
-    # Databases
-    databases = get_databases()
-
-    database_report = get_database_report(databases, sites)
 
     print("\nDetected Databases")
     print("-" * 80)
@@ -65,13 +86,6 @@ def main():
             f"{database.size_mb:>10.2f} MB    "
             f"{owner or 'ORPHAN'}"
         )
-    
-    summary = get_summary(
-        database_report,
-        benches,
-        sites,
-    )
-    print(summary)
 
 if __name__ == "__main__":
     main()
